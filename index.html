@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="format-detection" content="telephone=no">
+<title>INNA · Agenda clienti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: strumento di lavoro, sobrio e veloce
+   IDEA: lo schedario dell'agenzia, una scheda per cliente
+   PICTURE: la lista filtrabile stessa, in alto
+   COLOUR and TYPE: bianco, inchiostro #101418, giallo #ffd84a solo per il conteggio; Manrope
+   LAYOUT: barra di ricerca, filtri, risultati; modulo in pannello */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#26303a);--card:light-dark(#f6f8fa,#18202a);--y:#e9b949;--br:#0f4c4f;--br2:light-dark(#e8f1ef,#16302f);--hot:#d33f2f;--warm:#d98a12;--cold:#3a78c2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
+button,a,.c,.day{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;color:var(--br);margin-bottom:14px}:root[data-theme=dark] .brand,.brand{color:light-dark(var(--br),#9fd3cf)}
+.brand small{font-weight:600;color:var(--mut);letter-spacing:0}
+.mono{width:36px;height:36px;border-radius:50%;background:var(--br);color:var(--y);display:grid;place-items:center;font-size:20px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.tile{text-align:left;border:0;border-radius:14px;padding:14px 16px;background:var(--br2);cursor:pointer;display:grid;gap:2px;font:inherit;color:inherit;min-height:84px}
+.tile b{font-size:28px;line-height:1.1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile span{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tV{background:var(--br);color:#fff}#tV span{color:#cfe3e1}#tV b{color:var(--y)}
+.st{font-size:13px;margin-top:8px}
+.quote{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--y);background:var(--br2);border-radius:0 10px 10px 0;font-size:16px;font-style:italic;max-width:62ch;text-wrap:pretty}
+.more{margin-top:10px}.more summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--br);list-style:none;padding:0 4px}.more summary::-webkit-details-marker{display:none}.more summary::before{content:"+";font-size:20px}.more[open] summary::before{content:"−"}
+:root[data-theme=dark] .more summary{color:#9fd3cf}
+.tabs svg{width:20px;height:20px;flex:none}.tabs a{display:flex;align-items:center;gap:8px}
+.btn.pri{background:var(--br);border-color:var(--br);color:#fff}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;z-index:8;justify-content:space-around;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px #0001}.tabs a{flex-direction:column;gap:2px;font-size:12px;padding:8px 6px;border-bottom:0;border-top:3px solid transparent;flex:1;text-align:center}.tabs a.on{border-color:var(--y)}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}#add{bottom:calc(84px + env(safe-area-inset-bottom))!important}.brand{margin-bottom:8px}}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.count{background:var(--y);color:#101418;padding:2px 10px;border-radius:6px;font-weight:800}
+.sub{color:var(--mut);margin:6px 0 0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);scrollbar-width:none;display:flex;gap:4px;margin-top:18px;border-bottom:1px solid var(--line);overflow-x:auto}.tabs a{padding:12px 16px;text-decoration:none;color:var(--mut);font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}.tabs a.on{color:var(--ink);border-color:var(--y)}
+body.cal .cl,body.imm .cl,body.dia .cl{display:none}body:not(.dia) .di{display:none}body:not(.cal) .ca{display:none}body:not(.imm) .im{display:none}
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:20px}
+.search input{font-size:18px;min-height:52px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.filters label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px;color:var(--mut)}
+</style>
+<div class="band">
+<header class="hero"><div><div class="brand"><span class="mono">I</span>INNA <small>· Agente immobiliare</small></div>
+<h1 id="hi">Ciao Inna</h1><p class="sub" id="today"></p><p class="quote" id="quote"></p></div>
+<button class="btn pri" id="add">+ Nuovo cliente</button></header>
+<div class="tiles">
+<button class="tile" id="tV"><b id="nV">0</b><span>visite oggi</span></button>
+<button class="tile" id="tN"><b id="nN">—</b><span id="sN">prossima visita</span></button>
+<button class="tile" id="tH"><b id="nH">0</b><span>clienti caldi</span></button>
+<button class="tile" id="tT"><b id="nT">0</b><span>clienti in tutto</span></button>
+</div>
+<p class="sub st" id="st">Caricamento…</p>
+<nav class="tabs"><a href="#clienti" id="tbC" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 010 8M22 21c0-3-2-6-5-7"/></svg>Clienti</a><a href="#calendario" id="tbK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a><a href="#immobili" id="tbI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v10H3z"/><path d="M9 21v-6h6v6"/></svg>Immobili</a><a href="#diario" id="tbD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h12l2 2v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Diario</a></nav>
+<div class="search cl"><input id="q" type="search" placeholder="Cerca un cliente: nome, telefono, zona…" autocomplete="off"><button class="btn" id="reset">Azzera</button></div>
+<details class="more cl" id="more"><summary>Filtri</summary><div class="filters">
+<label>Ruolo<select id="fR"><option value="">Tutti</option></select></label>
+<label>Immobile<select id="fT"><option value="">Tutti</option></select></label>
+<label>Zona<input id="fZ" list="zl" placeholder="Scrivi o scegli" autocomplete="off"></label>
+<label>Stato<select id="fS"><option value="">Tutti</option></select></label>
+<label>Budget fino a (€)<input id="fB" type="number" inputmode="numeric" placeholder="es. 300000"></label>
+<label>Locali minimi<input id="fL" type="number" inputmode="numeric" placeholder="es. 3"></label>
+<label>Visite<select id="fV"><option value="">Tutti</option><option value="0">Nessun immobile visionato</option><option value="1">Almeno una visita</option><option value="o">Con offerta fatta</option></select></label>
+<label>Preferenza<input id="fP" list="pl" placeholder="es. Terrazzo" autocomplete="off"></label>
+</div></details>
+<div class="tools cl"><span><b id="cnt">0</b> clienti · Ordina per <select id="ord" style="width:auto;min-height:36px;padding:4px 8px"><option value="d">Più recenti</option><option value="n">Nome</option><option value="b">Budget</option></select></span><span>Tocca un cliente per aprire la scheda</span></div>
+</div>
+<style>
+.list{display:grid;gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;cursor:pointer}
+.c:hover{border-color:var(--mut)}
+.c h3{margin:0;font-size:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:1px 10px;white-space:nowrap;background:var(--bg)}
+.st{font-weight:700;white-space:nowrap;font-size:14px}
+.price{font-weight:700;white-space:nowrap;text-align:right}
+.note{grid-column:1/-1;color:var(--mut);font-size:14px;margin:0}
+.contact{font-size:14px;color:var(--mut)}
+.empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+</style>
+<div class="band cl" style="padding-top:0"><div class="list" id="list"></div></div>
+<style>
+.calh{display:flex;gap:8px;align-items:center;margin-bottom:12px}.calh h2{flex:1;margin:0;font-size:clamp(22px,3vw,30px)}
+.kgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:13px;color:var(--mut);text-align:center;padding:4px 0}
+.day{min-height:100px;border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit;align-items:stretch}
+.day.out{opacity:.4}.day.td{border:2px solid var(--ink)}.day.sel{outline:3px solid var(--y);outline-offset:1px}
+.day b{font-size:14px}.ev{font-size:12px;background:var(--y);color:#101418;border-radius:4px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.more{font-size:12px;color:var(--mut)}
+@media(max-width:600px){.day{min-height:54px;padding:4px;align-items:center}.ev,.more{display:none}.day.has::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--hot)}}
+.kcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:24px}
+.kcols h3{margin:0 0 10px;font-size:20px}
+.kadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
+</style>
+<div class="band ca" style="padding-top:0">
+<div class="calh"><button class="btn" id="kp" aria-label="Mese precedente">‹</button><h2 id="km"></h2><button class="btn" id="kt">Oggi</button><button class="btn" id="kn" aria-label="Mese successivo">›</button></div>
+<div class="kgrid" id="kg"></div>
+<div class="kcols"><div><h3 id="kdh">Visite del giorno</h3>
+<div class="kadd"><input id="kcl" list="cll" placeholder="Cliente da portare in visita…" autocomplete="off"><button class="btn pri" id="kaddb">Programma</button></div>
+<div class="list" id="kd"></div></div>
+<div><h3>Prossime visite</h3><div class="list" id="ku"></div></div></div>
+</div>
+<datalist id="cll"></datalist>
+<style>
+.dwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+@media(max-width:800px){.dwrap{grid-template-columns:1fr}}
+.dnew{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
+.dnew h2,.dwrap h2{margin:0;font-size:24px}
+.dnew .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.dday{font-weight:800;margin:18px 0 6px;font-size:15px;text-transform:capitalize}
+.de{border-left:4px solid var(--y);background:var(--card);border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:8px}
+.de p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mut)}
+.dh a{color:var(--ink);font-weight:700;cursor:pointer}.dh .x{margin-left:auto;min-height:32px;border:0;background:none;color:var(--hot);cursor:pointer;font:inherit;font-size:13px}
+.dfil{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:10px 0}
+</style>
+<div class="band di" style="padding-top:0"><div class="dwrap">
+<div class="dnew"><h2>Nuova annotazione</h2>
+<textarea id="dtx" rows="6" placeholder="Scrivi qui: telefonate, accordi, idee, cose da ricordare…"></textarea>
+<div class="g2"><input id="ddt" type="date"><select id="dcat"><option>Nota</option><option>Chiamata</option><option>Promemoria</option><option>Trattativa</option><option>Incontro</option><option>Idea</option></select><input id="dcl" list="cll" placeholder="Cliente (facoltativo)" autocomplete="off"></div>
+<button class="btn pri" id="dsave">Salva nel diario</button><span id="dmsg" class="sub" style="margin:0;font-size:14px"></span></div>
+<div><h2>Diario</h2>
+<div class="dfil"><input id="dq" type="search" placeholder="Cerca nel diario…" autocomplete="off"><select id="dfc" style="width:auto"><option value="">Tutte</option><option>Nota</option><option>Chiamata</option><option>Promemoria</option><option>Trattativa</option><option>Incontro</option><option>Idea</option></select></div>
+<div id="dlist"></div></div>
+</div></div>
+<style>
+.icols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px}
+.icols h2{margin:0 0 6px;font-size:24px}.icols .sub{margin:0 0 12px}
+.mform{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.mform label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.ic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ic h3{margin:0 0 4px;font-size:18px}.ic .r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px}.ic .r:hover b{text-decoration:underline}
+.score{background:var(--y);color:#101418;font-weight:800;border-radius:6px;padding:0 8px;white-space:nowrap}
+.tag.ok{border-color:#2e8b57}.tag.ko{border-color:var(--hot);color:var(--hot)}
+</style>
+<div class="band im" style="padding-top:0"><div class="icols">
+<div><h2>Trova clienti per un immobile</h2><p class="sub">Descrivi l’immobile che hai: compaiono i clienti che lo cercano, i più adatti in alto.</p>
+<div class="mform">
+<label>Tipo<select id="mT"><option value="">Qualsiasi</option></select></label>
+<label>Zona<input id="mZ" list="zl" autocomplete="off" placeholder="Scrivi o scegli"></label>
+<label>Prezzo (€)<input id="mP" type="number" inputmode="numeric" placeholder="es. 250000"></label>
+<label>Locali<input id="mL" type="number" inputmode="numeric" placeholder="es. 3"></label>
+<label>Mq<input id="mQ" type="number" inputmode="numeric" placeholder="es. 90"></label>
+<label style="grid-column:1/-1">Caratteristiche<input id="mF" list="pl" autocomplete="off" placeholder="es. Terrazzo, Box auto, Ascensore"></label>
+</div><div class="list" id="mres"></div></div>
+<div><h2>Immobili già proposti</h2><p class="sub">Tutti gli immobili visionati o in programma, con chi li ha visti e com’è andata.</p>
+<input id="iq" type="search" placeholder="Cerca indirizzo o riferimento…" autocomplete="off" style="margin-bottom:12px">
+<div class="list" id="ilist"></div></div>
+</div></div>
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,94vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+form{padding:20px;display:grid;gap:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+form label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.del{color:var(--hot)}
+.row:last-child{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(4px + env(safe-area-inset-bottom));margin-bottom:-8px;border-top:1px solid var(--line)}
+@media(max-width:600px){dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}form{padding:calc(14px + env(safe-area-inset-top)) 14px 0}.row .btn{flex:1}.row>span{flex:2}}
+@media(max-width:600px){#add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;min-height:56px;border-radius:28px;box-shadow:0 6px 20px #0005}body.cal #add,body.imm #add,body.dia #add{display:none}.list{padding-bottom:80px}}
+@media(max-width:480px){.c{grid-template-columns:1fr}.c>div:nth-child(2){text-align:left!important;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.price{text-align:left}.tools>span:last-child{display:none}.calh .btn{padding:0 12px}}
+@media(min-width:601px) and (max-width:1100px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.day{min-height:84px}}
+@media(hover:hover){.c:hover{border-color:var(--mut)}}
+.prefs{display:grid;gap:8px}.plab{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vlist{display:grid;gap:6px}.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:6px 6px 6px 12px;font-size:14px}
+.vrow .x{min-height:36px;border:0;background:none;cursor:pointer;color:var(--hot);font-size:18px}
+.vnone{font-size:14px;color:var(--mut);padding:8px 12px;border:1px dashed var(--line);border-radius:10px}
+.vadd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+@media(max-width:600px){.vadd{grid-template-columns:1fr 1fr}.vadd input:first-child{grid-column:1/-1}.vrow{grid-template-columns:minmax(0,1fr) auto 44px}.vrow .vd{display:none}}
+.aadd{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.arow{grid-template-columns:auto minmax(0,1fr) auto 44px}
+@media(max-width:600px){.arow{grid-template-columns:minmax(0,1fr) auto 44px}.arow>span{grid-column:1/-1;grid-row:2}}
+.tadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}
+@media(max-width:600px){.tadd{grid-template-columns:1fr 1fr}.tadd .btn{grid-column:1/-1}}
+.trow{grid-template-columns:auto minmax(0,1fr) 44px}
+.phones{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.phones a{color:inherit;font-weight:600;white-space:nowrap}.phones small{color:var(--mut);font-weight:400}
+.tag.v{border-color:var(--ink);font-weight:600}.tag.v0{border-style:dashed;color:var(--mut)}
+.tag.p{background:light-dark(#fff4c2,#3a3212);border-color:transparent}
+</style>
+<dialog id="dlg"><form id="frm">
+<h2 style="margin:0" id="dt">Nuovo cliente</h2>
+<div class="g">
+<label>Nome e cognome *<input name="nome" required></label>
+<label>Telefono principale<input name="tel" type="tel" inputmode="tel" placeholder="es. 333 123 4567"></label>
+<label>Email<input name="email" type="email"></label>
+<label>Ruolo<select name="ruolo"></select></label>
+<label>Tipo immobile<select name="tipo"></select></label>
+<label>Zona / quartiere<input name="zona" list="zl" placeholder="Scrivi o scegli" autocomplete="off"></label>
+<label>Budget min (€)<input name="bmin" type="number" inputmode="numeric"></label>
+<label>Budget max (€)<input name="bmax" type="number" inputmode="numeric"></label>
+<label>Metri quadri<input name="mq" type="number" inputmode="numeric"></label>
+<label>Locali<input name="loc" type="number" inputmode="numeric"></label>
+<label>Stato<select name="stato"></select></label>
+<label>Extra (box, giardino…)<input name="extra" placeholder="separati da virgola"></label>
+</div>
+<div class="prefs"><span class="plab">Altri numeri di telefono</span><input type="hidden" name="tels">
+<div id="tlist" class="vlist"></div>
+<div class="tadd"><select id="ttipo"><option>Cellulare</option><option>WhatsApp</option><option>Casa</option><option>Ufficio</option><option>Coniuge / familiare</option><option>Altro</option></select><input id="tnum" type="tel" inputmode="tel" placeholder="Numero" autocomplete="off"><button type="button" class="btn" id="taddb">Aggiungi numero</button></div></div>
+<div class="prefs"><span class="plab">Preferenze <small>(clicca per selezionare)</small></span><input type="hidden" name="pref">
+<div class="chips" id="chips"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="newp" placeholder="Scrivi una preferenza e premi Aggiungi" list="pl" autocomplete="off"><button type="button" class="btn" id="addp">Aggiungi</button></div></div>
+<div class="prefs"><span class="plab">Visite in programma <small>(compaiono nel calendario)</small></span><input type="hidden" name="appt">
+<div id="alist" class="vlist"></div>
+<div class="aadd"><input id="aimm" placeholder="Immobile (indirizzo o rif.)" autocomplete="off"><input id="adata" type="date"><input id="aora" type="time" value="10:00"><input id="anota" placeholder="Note (es. ritirare chiavi)" autocomplete="off"><button type="button" class="btn" id="aaddb">Programma visita</button></div></div>
+<div class="prefs"><span class="plab">Immobili visionati <small id="vcount"></small></span><input type="hidden" name="visite">
+<div id="vlist" class="vlist"></div>
+<div class="vadd"><input id="vimm" placeholder="Immobile (indirizzo o rif.)" autocomplete="off"><input id="vdata" type="date"><select id="vesito"><option>Piaciuto</option><option>Da rivedere</option><option>Non interessato</option><option>Offerta fatta</option></select><button type="button" class="btn" id="vaddb">Aggiungi visita</button></div></div>
+<label>Note<textarea name="note" rows="3"></textarea></label>
+<div class="row"><button type="button" class="btn del" id="delb">Elimina</button>
+<span style="display:flex;gap:10px"><button type="button" class="btn" id="cancel">Annulla</button><button class="btn pri">Salva</button></span></div>
+</form></dialog>
+<datalist id="zl"></datalist><datalist id="pl"></datalist>
+<script>
+{
+const R=["Acquirente","Venditore","Affittuario","Locatore","Investitore"],ZP=["Centro","Centro storico","Semicentro","Periferia","Zona stazione","Zona universitaria","Zona ospedale","Lungomare","Collina","Zona residenziale","Zona commerciale","Zona industriale","Hinterland","Campagna"],T=["Appartamento","Villa","Villetta a schiera","Attico","Monolocale","Ufficio","Negozio","Terreno","Box"],S=["Caldo","Tiepido","Freddo","Chiuso"],SC={Caldo:"var(--hot)",Tiepido:"var(--warm)",Freddo:"var(--cold)",Chiuso:"var(--mut)"};
+const PP=["Box auto","Posto auto","Giardino","Terrazzo","Balcone","Ascensore","Piano alto","Piano terra","Doppi servizi","Cantina","Luminoso","Silenzioso","Vicino scuole","Vicino mezzi","Nuova costruzione","Da ristrutturare","Classe energetica A/B","Arredato","Animali ammessi","Vista","Riscaldamento autonomo","Mutuo da richiedere"];
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const opt=(a)=>a.map(x=>`<option>${esc(x)}</option>`).join("");
+$("fR").innerHTML+=opt(R);$("fT").innerHTML+=opt(T);$("fS").innerHTML+=opt(S);
+const f=$("frm");f.ruolo.innerHTML=opt(R);f.tipo.innerHTML=opt(T);f.stato.innerHTML=opt(S);
+let all=[],col=null,editId=null,mode="local";
+const eur=n=>n?Number(n).toLocaleString("it-IT")+" €":"";
+const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function render(){
+  const q=norm($("q").value).split(/\s+/).filter(Boolean),r=$("fR").value,t=$("fT").value,z=$("fZ").value.trim(),p=$("fP").value.trim(),fv=$("fV").value,s=$("fS").value,b=+$("fB").value,l=+$("fL").value;
+  let v=all.filter(c=>{
+    const hay=norm([c.nome,c.tel,tl(c.tels).map(x=>x.n+" "+String(x.n).replace(/\D/g,"")).join(" "),String(c.tel||"").replace(/\D/g,""),c.email,c.zona,c.note,c.extra,c.pref,c.tipo,c.ruolo,c.stato].join(" "));
+    if(p&&!norm(c.pref).includes(norm(p)))return false;
+    const vv=vl(c.visite);if(fv=="0"&&vv.length||fv=="1"&&!vv.length||fv=="o"&&!vv.some(x=>x.e=="Offerta fatta"))return false;
+    return q.every(w=>hay.includes(w))&&(!r||c.ruolo==r)&&(!t||c.tipo==t)&&(!z||norm(c.zona).includes(norm(z)))&&(!s||c.stato==s)&&(!b||!c.bmin||+c.bmin<=b)&&(!l||+c.loc>=l)});
+  const o=$("ord").value;v.sort(o=="n"?(a,b)=>a.nome.localeCompare(b.nome):o=="b"?(a,b)=>(+b.bmax||0)-(+a.bmax||0):(a,b)=>(b.ts||0)-(a.ts||0));
+  $("cnt").textContent=v.length;
+  $("list").innerHTML=v.length?v.map(c=>`<div class="c" data-id="${esc(c.id)}" tabindex="0">
+   <div><h3>${esc(c.nome)}</h3><div class="phones">${[...(c.tel?[{t:"Principale",n:c.tel}]:[]),...tl(c.tels)].map(x=>`<a href="tel:${esc(String(x.n).replace(/[^\d+]/g,""))}" onclick="event.stopPropagation()"><small>${esc(x.t)}</small> ${esc(x.n)}</a>`).join("")}</div><div class="contact">${esc(c.email||"")}</div></div>
+   <div style="text-align:right"><div class="st" style="color:${SC[c.stato]||"inherit"}">● ${esc(c.stato)}</div><div class="price">${esc([eur(c.bmin),eur(c.bmax)].filter(Boolean).join(" – "))}</div></div>
+   <div class="meta" style="grid-column:1/-1">${[c.ruolo,c.tipo,c.zona,c.mq&&c.mq+" m²",c.loc&&c.loc+" locali",...String(c.extra||"").split(",")].filter(x=>x&&String(x).trim()).map(x=>`<span class="tag">${esc(String(x).trim())}</span>`).join("")}${(n=>n?`<span class="tag v">Ha visionato ${n} immobil${n>1?"i":"e"}</span>`:`<span class="tag v0">Nessun immobile visionato</span>`)(vl(c.visite).length)}${pl(c.pref).map(x=>`<span class="tag p">${esc(x)}</span>`).join("")}</div>
+   ${c.note?`<p class="note">${esc(c.note)}</p>`:""}</div>`).join(""):`<div class="empty">${all.length?"Nessun cliente corrisponde alla ricerca.":"Ancora nessun cliente. Premi “+ Nuovo cliente” per iniziare."}</div>`;
+  const fr={};all.forEach(c=>{if(c.zona)fr[c.zona.trim()]=(fr[c.zona.trim()]||0)+1});
+  const used=Object.keys(fr).sort((a,b)=>fr[b]-fr[a]),zs=[...new Set([...used,...ZP])];
+  const pf={};all.forEach(c=>pl(c.pref).forEach(x=>pf[x]=(pf[x]||0)+1));
+  $("pl").innerHTML=[...new Set([...Object.keys(pf).sort((a,b)=>pf[b]-pf[a]),...PP])].map(x=>`<option value="${esc(x)}">${pf[x]?pf[x]+" clienti":""}</option>`).join("");
+  $("zl").innerHTML=zs.map(x=>`<option value="${esc(x)}">${fr[x]?fr[x]+" clienti":""}</option>`).join("");
+}
+function pl(s){return String(s||"").split("|").map(x=>x.trim()).filter(Boolean)}
+let sel=[];
+function vl(s){try{const a=typeof s=="string"?JSON.parse(s||"[]"):s;return Array.isArray(a)?a:[]}catch(e){return[]}}
+const tl=s=>vl(s);let tels=[];
+function drawTels(){f.tels.value=JSON.stringify(tels);$("tlist").innerHTML=tels.map((x,i)=>`<div class="vrow trow"><small style="color:var(--mut)">${esc(x.t)}</small><b>${esc(x.n)}</b><button type="button" class="x" data-i="${i}" aria-label="Rimuovi">×</button></div>`).join("")}
+$("tlist").onclick=e=>{const b=e.target.closest(".x");if(b){tels.splice(+b.dataset.i,1);drawTels()}};
+function addTel(){const n=$("tnum").value.trim();if(!n){$("tnum").focus();return}tels.push({t:$("ttipo").value,n});$("tnum").value="";drawTels();$("tnum").focus()}
+$("taddb").onclick=addTel;$("tnum").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();addTel()}});
+let vis=[];const VC={"Piaciuto":"#2e8b57","Da rivedere":"var(--warm)","Non interessato":"var(--mut)","Offerta fatta":"var(--hot)"};
+const fd=d=>d?new Date(d+"T12:00").toLocaleDateString("it-IT"):"";
+function drawVis(){f.visite.value=JSON.stringify(vis);$("vcount").textContent=vis.length?`(${vis.length})`:"";
+$("vlist").innerHTML=vis.length?vis.map((v,i)=>`<div class="vrow"><span>${esc(v.i)}</span><span class="vd">${esc(fd(v.d))}</span><b style="color:${VC[v.e]||"inherit"}">${esc(v.e)}</b><button type="button" class="x" data-i="${i}" aria-label="Rimuovi">×</button></div>`).join(""):`<div class="vnone">Nessun immobile ancora visionato.</div>`}
+$("vlist").onclick=e=>{const b=e.target.closest(".x");if(b){vis.splice(+b.dataset.i,1);drawVis()}};
+const today=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+function addVis(){const i=$("vimm").value.trim();if(!i){$("vimm").focus();return}vis.push({i,d:$("vdata").value,e:$("vesito").value});$("vimm").value="";drawVis();$("vimm").focus()}
+$("vaddb").onclick=addVis;$("vimm").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();addVis()}});
+function drawChips(){const list=[...new Set([...PP,...sel])];$("chips").innerHTML=list.map(x=>`<button type="button" class="chip" aria-pressed="${sel.includes(x)}" data-v="${esc(x)}">${esc(x)}</button>`).join("");f.pref.value=sel.join("|")}
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;sel=sel.includes(v)?sel.filter(x=>x!=v):[...sel,v];drawChips()};
+function addPref(){const v=$("newp").value.trim().replace(/\|/g,"/");if(v&&!sel.includes(v))sel.push(v);$("newp").value="";drawChips();$("newp").focus()}
+$("addp").onclick=addPref;$("newp").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();addPref()}});
+let appts=[];
+function drawAppt(){appts.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));f.appt.value=JSON.stringify(appts);
+$("alist").innerHTML=appts.length?appts.map((a,i)=>`<div class="vrow arow"><b style="white-space:nowrap">${esc(fd(a.d))} ${esc(a.h||"")}</b><span>${esc(a.i)}${a.n?` <small style="color:var(--mut)">· ${esc(a.n)}</small>`:""}</span><button type="button" class="btn ok" data-i="${i}" style="min-height:36px;padding:0 10px" title="Sposta tra gli immobili visionati">Fatta</button><button type="button" class="x" data-i="${i}" aria-label="Rimuovi">×</button></div>`).join(""):`<div class="vnone">Nessuna visita in programma.</div>`}
+$("alist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,a=appts[i];appts.splice(i,1);if(b.classList.contains("ok")){vis.push({i:a.i,d:a.d,e:"Da rivedere"});drawVis()}drawAppt()};
+function addAppt(){const i=$("aimm").value.trim();if(!i){$("aimm").focus();return}if(!$("adata").value){$("adata").focus();return}appts.push({i,d:$("adata").value,h:$("aora").value,n:$("anota").value.trim()});$("aimm").value="";$("anota").value="";drawAppt()}
+$("aaddb").onclick=addAppt;$("aimm").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();addAppt()}});
+const MESI=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+const ymd=(y,m,d)=>y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+let kY=new Date().getFullYear(),kM=new Date().getMonth(),kSel=today();
+function events(){const ev=[];all.forEach(c=>vl(c.appt).forEach(a=>ev.push({...a,c})));return ev.sort((a,b)=>(a.d+(a.h||"")).localeCompare(b.d+(b.h||"")))}
+function evCard(e){const c=e.c;return `<div class="c" data-id="${esc(c.id)}" tabindex="0"><div><h3>${esc(e.h||"")} · ${esc(c.nome)}</h3><div class="contact"><b>${esc(e.i)}</b>${e.n?" — "+esc(e.n):""}</div></div><div class="price">${esc(fd(e.d))}</div><div class="phones" style="grid-column:1/-1">${[...(c.tel?[{t:"Principale",n:c.tel}]:[]),...tl(c.tels)].map(x=>`<a href="tel:${esc(String(x.n).replace(/[^\d+]/g,""))}" onclick="event.stopPropagation()"><small>${esc(x.t)}</small> ${esc(x.n)}</a>`).join("")}</div><div class="meta" style="grid-column:1/-1">${[c.ruolo,c.tipo,c.zona,[eur(c.bmin),eur(c.bmax)].filter(Boolean).join(" – ")].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}${pl(c.pref).map(x=>`<span class="tag p">${esc(x)}</span>`).join("")}</div>${c.note?`<p class="note">${esc(c.note)}</p>`:""}</div>`}
+function renderCal(){const ev=events(),by={};ev.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));const td=today();
+$("km").textContent=MESI[kM]+" "+kY;const start=(new Date(kY,kM,1).getDay()+6)%7;
+let h=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"].map(x=>`<div class="dow">${x}</div>`).join("");
+for(let i=0;i<42;i++){const dt=new Date(kY,kM,1-start+i),k=ymd(dt.getFullYear(),dt.getMonth(),dt.getDate()),es=by[k]||[];
+h+=`<button class="day${dt.getMonth()!=kM?" out":""}${k==td?" td":""}${k==kSel?" sel":""}${es.length?" has":""}" data-k="${k}" aria-label="${dt.getDate()} ${MESI[dt.getMonth()]}, ${es.length} visite"><b>${dt.getDate()}</b>${es.slice(0,3).map(e=>`<span class="ev">${esc(e.h||"")} ${esc(e.c.nome)}</span>`).join("")}${es.length>3?`<span class="more">+${es.length-3} altre</span>`:""}</button>`}
+$("kg").innerHTML=h;$("kdh").textContent="Visite del "+new Date(kSel+"T12:00").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+$("kd").innerHTML=(by[kSel]||[]).map(evCard).join("")||`<div class="empty">Nessuna visita in programma questo giorno.</div>`;
+$("ku").innerHTML=ev.filter(e=>e.d>=td).slice(0,12).map(evCard).join("")||`<div class="empty">Nessuna visita in programma.</div>`;
+$("cll").innerHTML=all.map(c=>`<option value="${esc(c.nome)}">`).join("")}
+render=(r=>()=>{r();renderCal()})(render);
+$("kg").onclick=e=>{const d=e.target.closest(".day");if(!d)return;kSel=d.dataset.k;const [y,m]=kSel.split("-");if(+m-1!=kM){kY=+y;kM=+m-1}renderCal()};
+$("kp").onclick=()=>{kM--;if(kM<0){kM=11;kY--}renderCal()};$("kn").onclick=()=>{kM++;if(kM>11){kM=0;kY++}renderCal()};
+$("kt").onclick=()=>{const t=new Date();kY=t.getFullYear();kM=t.getMonth();kSel=today();renderCal()};
+const openFrom=e=>{const el=e.target.closest(".c");if(el)open(all.find(c=>c.id==el.dataset.id))};$("kd").onclick=openFrom;$("ku").onclick=openFrom;
+$("kaddb").onclick=()=>{const v=norm($("kcl").value.trim()),c=all.find(x=>norm(x.nome)==v)||all.find(x=>v&&norm(x.nome).includes(v));if(!c){$("kcl").focus();return}$("kcl").value="";open(c);$("adata").value=kSel;$("aimm").focus()};
+function route(){const h=location.hash,k=h=="#calendario",m=h=="#immobili",dd=h=="#diario";document.body.classList.toggle("cal",k);document.body.classList.toggle("imm",m);document.body.classList.toggle("dia",dd);$("tbD").classList.toggle("on",dd);$("tbC").classList.toggle("on",!k&&!m&&!dd);$("tbK").classList.toggle("on",k);$("tbI").classList.toggle("on",m)}
+$("mT").innerHTML+=opt(T);
+function renderImm(){
+ const mt=$("mT").value,mz=norm($("mZ").value.trim()),mp=+$("mP").value,ml=+$("mL").value,mq=+$("mQ").value,mf=$("mF").value.split(",").map(x=>norm(x.trim())).filter(Boolean);
+ if(!mt&&!mz&&!mp&&!ml&&!mq&&!mf.length)$("mres").innerHTML=`<div class="empty">Compila almeno un campo per vedere i clienti adatti.</div>`;
+ else{const res=all.filter(c=>c.stato!="Chiuso"&&!["Venditore","Locatore"].includes(c.ruolo)).map(c=>{let s=0,why=[],bad=[];
+  if(mt){if(c.tipo==mt){s+=3;why.push(mt)}else if(c.tipo)bad.push("cerca "+c.tipo)}
+  if(mz){if(c.zona&&(norm(c.zona).includes(mz)||mz.includes(norm(c.zona)))){s+=3;why.push(c.zona)}else if(c.zona)bad.push("zona "+c.zona)}
+  if(mp){const mx=+c.bmax||0,mn=+c.bmin||0;if(mx&&mp<=mx&&(!mn||mp>=mn*.8)){s+=4;why.push("nel budget")}else if(mx&&mp<=mx*1.1){s+=1;why.push("budget +10%")}else if(mx)bad.push("budget max "+eur(mx))}
+  if(ml){if(!c.loc||ml>=+c.loc){if(c.loc){s+=1;why.push(ml+" locali ok")}}else bad.push("vuole "+c.loc+" locali")}
+  if(mq){if(!c.mq||mq>=+c.mq*.9){if(c.mq){s+=1;why.push("mq ok")}}else bad.push("vuole "+c.mq+" m²")}
+  pl(c.pref).forEach(p=>{if(mf.some(f=>norm(p).includes(f)||f.includes(norm(p)))){s+=1;why.push(p)}});
+  return {c,s,why,bad}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.bad.length-b.bad.length);
+  $("mres").innerHTML=res.length?res.map(({c,why,bad,s})=>`<div class="c" data-id="${esc(c.id)}" tabindex="0"><div><h3>${esc(c.nome)}</h3><div class="contact">${esc([c.ruolo,c.tel].filter(Boolean).join(" · "))}</div></div><div style="text-align:right"><span class="score">${s} pt</span><div class="st" style="color:${SC[c.stato]||"inherit"}">● ${esc(c.stato||"")}</div></div><div class="meta" style="grid-column:1/-1">${why.map(x=>`<span class="tag ok">✓ ${esc(x)}</span>`).join("")}${bad.map(x=>`<span class="tag ko">${esc(x)}</span>`).join("")}</div></div>`).join(""):`<div class="empty">Nessun cliente corrisponde a questo immobile.</div>`}
+ const map={};all.forEach(c=>{vl(c.visite).forEach(v=>{const k=norm(v.i).trim();(map[k]=map[k]||{n:v.i,r:[]}).r.push({c,d:v.d,e:v.e})});vl(c.appt).forEach(a=>{const k=norm(a.i).trim();(map[k]=map[k]||{n:a.i,r:[]}).r.push({c,d:a.d,e:"In programma "+(a.h||""),p:1})})});
+ const iq=norm($("iq").value).split(/\s+/).filter(Boolean);
+ const ims=Object.values(map).filter(m=>iq.every(w=>norm(m.n).includes(w))).sort((a,b)=>b.r.length-a.r.length||a.n.localeCompare(b.n));
+ $("ilist").innerHTML=ims.length?ims.map(m=>`<div class="ic"><h3>${esc(m.n)}</h3><div class="contact" style="margin-bottom:6px">${m.r.filter(x=>!x.p).length} visite · ${m.r.filter(x=>x.e=="Piaciuto"||x.e=="Offerta fatta").length} interessati</div>${m.r.sort((a,b)=>(b.d||"").localeCompare(a.d||"")).map(x=>`<div class="r" data-id="${esc(x.c.id)}"><b>${esc(x.c.nome)}</b><span><span style="color:${VC[x.e]||"var(--cold)"};font-weight:700">${esc(x.e)}</span> · ${esc(fd(x.d))}</span></div>`).join("")}</div>`).join(""):`<div class="empty">${Object.keys(map).length?"Nessun immobile trovato.":"Gli immobili compaiono qui quando registri visite nelle schede clienti."}</div>`;
+}
+render=(r=>()=>{r();renderImm()})(render);
+let diary=[],dcol=null,dArm=null;const DC={Nota:"var(--y)",Chiamata:"var(--cold)",Promemoria:"var(--hot)",Trattativa:"#2e8b57",Incontro:"var(--warm)",Idea:"#8a5cc2"};
+const saveDiaryLocal=()=>{try{localStorage.setItem("diario",JSON.stringify(diary))}catch(e){}};
+function renderDiary(){const q=norm($("dq").value).split(/\s+/).filter(Boolean),fc=$("dfc").value;
+ const v=diary.filter(d=>(!fc||d.cat==fc)&&q.every(w=>norm([d.t,d.cat,d.cn].join(" ")).includes(w))).sort((a,b)=>(b.d+b.ts).localeCompare(a.d+a.ts));
+ let h="",last="";v.forEach(d=>{if(d.d!=last){last=d.d;h+=`<div class="dday">${esc(new Date(d.d+"T12:00").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div>`}
+  const c=all.find(x=>x.id==d.cid);h+=`<div class="de" style="border-left-color:${DC[d.cat]||"var(--y)"}"><div class="dh"><b style="color:var(--ink)">${esc(d.cat)}</b>${d.cn?`· ${c?`<a data-id="${esc(c.id)}">${esc(d.cn)}</a>`:esc(d.cn)}`:""}<button class="x" data-del="${esc(d.id)}">${dArm==d.id?"Conferma eliminazione":"Elimina"}</button></div><p>${esc(d.t)}</p></div>`});
+ $("dlist").innerHTML=h||`<div class="empty">${diary.length?"Nessuna annotazione trovata.":"Il diario è vuoto: scrivi la prima annotazione."}</div>`}
+async function dWrite(d,delId){if(dcol){delId?await dcol.doc(delId).delete():await dcol.doc(d.id).set(d)}else{diary=delId?diary.filter(x=>x.id!=delId):[...diary,d];saveDiaryLocal();renderDiary()}}
+$("ddt").value=today();
+$("dsave").onclick=async()=>{const t=$("dtx").value.trim();if(!t){$("dtx").focus();return}const cn=$("dcl").value.trim(),c=cn&&all.find(x=>norm(x.nome)==norm(cn));
+ const d={id:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,d:$("ddt").value||today(),cat:$("dcat").value,cn:c?c.nome:cn,cid:c?c.id:"",ts:String(Date.now())};
+ try{await dWrite(d);$("dtx").value="";$("dcl").value="";$("dmsg").textContent="Salvato.";setTimeout(()=>$("dmsg").textContent="",2000)}catch(e){$("dmsg").textContent="Errore nel salvataggio: riprova."}};
+$("dlist").onclick=async e=>{const x=e.target.closest("[data-del]");if(x){const id=x.dataset.del;if(dArm!=id){dArm=id;renderDiary();return}dArm=null;await dWrite(null,id);return}const a=e.target.closest("a[data-id]");if(a)open(all.find(c=>c.id==a.dataset.id))};
+["dq","dfc"].forEach(i=>$(i).addEventListener("input",renderDiary));
+render=(r=>()=>{r();renderDiary()})(render);
+const FR=["Ogni casa venduta è iniziata con una telefonata: fai la prima di oggi.","Non vendi metri quadri, aiuti le persone a trovare il loro posto nel mondo.","Un cliente ascoltato bene vale dieci clienti convinti in fretta.","La costanza batte il talento quando il talento non è costante.","Oggi semina contatti: domani raccoglierai firme.","Ogni “no” ti avvicina al “sì” giusto.","La fiducia si costruisce un appuntamento alla volta.","Sorridi al telefono: si sente anche dall’altra parte.","Le chiavi che consegnerai oggi apriranno nuovi capitoli di vita.","Preparati come se fosse la visita più importante dell’anno.","Il mercato cambia, la tua professionalità resta.","Richiama chi hai dimenticato: a volte la svolta è lì.","Una buona giornata comincia con un’agenda chiara.","Sei tu la differenza tra un annuncio e una casa.","Piccoli passi ogni giorno fanno grandi risultati a fine anno.","La gentilezza è la tua migliore strategia di vendita.","Ogni cliente soddisfatto ti porta il prossimo.","Credi nel tuo lavoro: i clienti lo sentono.","Oggi è un buon giorno per chiudere una trattativa.","Ascolta cosa cercano, ma anche cosa sognano.","La determinazione apre più porte di qualsiasi chiave.","Non aspettare l’occasione: creala con una visita in più.","Organizzazione oggi, tranquillità domani.","Il successo è la somma delle telefonate che hai avuto il coraggio di fare.","Ogni immobile ha il suo cliente: il tuo lavoro è farli incontrare.","Sii orgogliosa di quanta strada hai già fatto, Inna.","Energia, ascolto e un pizzico di coraggio: la ricetta di oggi.","Dietro ogni firma c’è una famiglia felice. Anche grazie a te.","Una visita fatta bene vale più di cento annunci.","Il meglio deve ancora venire: vai a prenderlo.","Chi segue i clienti con cura non resta mai senza lavoro."];
+function renderHome(){{const n=new Date(),doy=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5);$("quote").textContent="“"+FR[(doy+n.getFullYear())%FR.length]+"”"}const h=new Date().getHours();$("hi").textContent=(h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera")+", Inna";
+ const t=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+ const ev=events(),td=today(),oggi=ev.filter(e=>e.d==td),now=String(new Date().getHours()).padStart(2,"0")+":"+String(new Date().getMinutes()).padStart(2,"0");
+ const nx=ev.find(e=>e.d>td||(e.d==td&&(e.h||"99")>=now));
+ $("today").textContent=t.charAt(0).toUpperCase()+t.slice(1)+(oggi.length?` · oggi hai ${oggi.length} visit${oggi.length>1?"e":"a"}`:" · nessuna visita oggi");
+ $("nV").textContent=oggi.length;$("nH").textContent=all.filter(c=>c.stato=="Caldo").length;$("nT").textContent=all.length;
+ $("nN").textContent=nx?(nx.d==td?"":fd(nx.d).slice(0,5)+" ")+(nx.h||""):"—";$("sN").textContent=nx?"prossima: "+nx.c.nome:"nessuna in programma";$("tN").dataset.k=nx?nx.d:""}
+render=(r=>()=>{r();renderHome()})(render);
+const goCal=k=>{if(k){kSel=k;const [y,m]=k.split("-");kY=+y;kM=+m-1}location.hash="#calendario";renderCal();scrollTo(0,0)};
+$("tV").onclick=()=>goCal(today());$("tN").onclick=()=>goCal($("tN").dataset.k);
+$("tH").onclick=()=>{$("reset").onclick();$("fS").value="Caldo";$("more").open=true;location.hash="#clienti";render()};
+$("tT").onclick=()=>{$("reset").onclick();location.hash="#clienti"};
+["mT","mZ","mP","mL","mQ","mF","iq"].forEach(i=>$(i).addEventListener("input",renderImm));
+$("mres").onclick=openFrom;$("ilist").onclick=e=>{const el=e.target.closest("[data-id]");if(el)open(all.find(c=>c.id==el.dataset.id))};
+window.addEventListener("hashchange",route);route();
+function open(c){editId=c?.id||null;f.reset();$("dt").textContent=c?"Modifica cliente":"Nuovo cliente";$("delb").style.display=c?"":"none";
+  if(c)for(const k in c)if(f[k]&&f[k].name)f[k].value=c[k]??"";sel=pl(c?.pref);$("newp").value="";drawChips();tels=tl(c?.tels);$("tnum").value="";drawTels();vis=vl(c?.visite);$("vimm").value="";$("vdata").value=today();drawVis();appts=vl(c?.appt);$("aimm").value="";$("anota").value="";$("adata").value=today();drawAppt();$("dlg").showModal();f.nome.focus()}
+const saveLocal=()=>{try{localStorage.setItem("clienti",JSON.stringify(all))}catch(e){}};
+async function save(c){if(mode=="db")await col.doc(c.id).set(c);else{const i=all.findIndex(x=>x.id==c.id);i<0?all.push(c):all[i]=c;saveLocal();render()}}
+async function del(id){if(mode=="db")await col.doc(id).delete();else{all=all.filter(x=>x.id!=id);saveLocal();render()}}
+f.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.id=editId||("c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));d.ts=Date.now();
+  try{await save(d);$("dlg").close()}catch(er){$("st").textContent="Errore nel salvataggio: riprova."}});
+let armed=false;$("delb").onclick=async()=>{if(!armed){armed=true;$("delb").textContent="Conferma eliminazione";return}armed=false;$("delb").textContent="Elimina";await del(editId);$("dlg").close()};
+$("dlg").addEventListener("close",()=>{armed=false;$("delb").textContent="Elimina"});
+$("cancel").onclick=()=>$("dlg").close();$("add").onclick=()=>open();
+$("list").onclick=e=>{const el=e.target.closest(".c");if(el)open(all.find(c=>c.id==el.dataset.id))};
+$("list").onkeydown=e=>{if(e.key=="Enter")$("list").onclick(e)};
+["q","fR","fT","fZ","fS","fB","fL","fP","fV","ord"].forEach(i=>$(i).addEventListener("input",render));
+$("reset").onclick=()=>{["q","fR","fT","fZ","fS","fB","fL","fP","fV"].forEach(i=>$(i).value="");render()};
+document.addEventListener("keydown",e=>{if(e.key=="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("q").focus()}});
+function local(msg){mode="local";dcol=null;try{all=JSON.parse(localStorage.getItem("clienti")||"[]")}catch(e){all=[]}try{diary=JSON.parse(localStorage.getItem("diario")||"[]")}catch(e){diary=[]}$("st").textContent=msg;render()}
+render();
+const tm=setTimeout(()=>local("Archivio online non raggiungibile: dati salvati solo in questo browser."),10000);
+window.claude?.use("db").then(db=>{
+  if(!db){clearTimeout(tm);local("Archivio online non disponibile: dati salvati solo in questo browser.");return}
+  col=db.collection("clienti");dcol=db.collection("diario");
+  dcol.onSnapshot(snap=>{diary=(snap.docs||snap).map(d=>({...(d.data?d.data():d),id:d.id}));renderDiary()},()=>{});
+  col.onSnapshot(snap=>{clearTimeout(tm);mode="db";all=(snap.docs||snap).map(d=>({...(d.data?d.data():d),id:d.id}));$("st").textContent="Dati salvati online e privati · visibili solo a te";render()},
+    ()=>{clearTimeout(tm);local("Archivio online non accessibile: dati salvati solo in questo browser.")});
+}).catch(()=>{clearTimeout(tm);local("Dati salvati solo in questo browser.")});
+}
+</script></body></html>
